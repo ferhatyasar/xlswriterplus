@@ -1,36 +1,38 @@
 <?php
 
+declare(strict_types=1);
+
 class XLSWriterPlus extends XLSXWriter
 {
     /**
-     * @var array
+     * @var array<string, array<int, array{path: string, name: string, uniq_name: string}>>
      */
-    private $images = [];
+    private array $images = [];
 
     /**
-     * @var array
+     * @var array<string, array<int, array{startColNum: int, endColNum: int, startRowNum: int, endRowNum: int}>>
      */
-    private $imageOptions = [];
+    private array $imageOptions = [];
 
     /**
-     * @var array
+     * @var array<string>
      */
-    private $ignoredErrorsCells = [];
+    private array $ignoredErrorsCells = [];
 
-	protected $DPIx = 0;
-	protected $DPIy = 0;
+    protected int $DPIx = 0;
+    protected int $DPIy = 0;
     /**
-     * @return array
+     * @return array<string>
      */
-    public function getIgnoredErrorsCells()
+    public function getIgnoredErrorsCells(): array
     {
         return $this->ignoredErrorsCells;
     }
 
     /**
-     * @param array $ignoredErrorsCells
+     * @param array<string> $ignoredErrorsCells
      */
-    public function setIgnoredErrorsCells($ignoredErrorsCells)
+    public function setIgnoredErrorsCells(array $ignoredErrorsCells): void
     {
         $this->ignoredErrorsCells = $ignoredErrorsCells;
     }
@@ -38,23 +40,24 @@ class XLSWriterPlus extends XLSXWriter
     /**
      * @return array
      */
-    public function getSheets()
+    public function getSheets(): array
     {
         return $this->sheets;
     }
 
     /**
      * @param string $sheet_name - Name of the sheet in which to insert the image
-	 * @param string $imagePath - Path to image
+     * @param string $imagePath - Path to image
      * @param string $imageName - Image name (not used, only for backward compatibility)
-     * @param int $imageId - Image unique identifier 
-     * @param array $imageOptions - Options for image, all optional: startColNum=0, startRowNum=0, endColNum=0, endRowNum=0. If not end coordinates given, image will keep its original size
-     * @throws Exception
+     * @param int $imageId - Image unique identifier
+     * @param array{startColNum?: int, endColNum?: int, startRowNum?: int, endRowNum?: int} $imageOptions - Options for image, all optional: startColNum=0, startRowNum=0, endColNum=0, endRowNum=0. If not end coordinates given, image will keep its original size
+     * @throws \Exception
      */
-    public function addImage($sheet_name, $imagePath, $imageName, $imageId, $imageOptions = [])
+    public function addImage(string $sheet_name, string $imagePath, string $imageName, int $imageId, array $imageOptions = []): void
     {
-		if (empty($sheet_name))
-			return;
+        if (empty($sheet_name)) {
+            return;
+        }
 
         if(!file_exists($imagePath)){
             throw new \Exception(sprintf('File %s not found.', $imagePath));
@@ -79,7 +82,7 @@ class XLSWriterPlus extends XLSXWriter
 		$this->current_sheet = $sheet_name;
     }
 
-    public function writeToString()
+    public function writeToString(): string
     {
         $temp_file = $this->tempFilename();
         $this->writeToFile($temp_file);
@@ -90,9 +93,9 @@ class XLSWriterPlus extends XLSXWriter
 
     /**
      * @param string $filename
-     * @throws Exception
+     * @throws \Exception
      */
-    public function writeToFile($filename)
+    public function writeToFile(string $filename): void
     {
         foreach ($this->sheets as $sheet_name => $sheet) {
             $this->finalizeSheet($sheet_name);
@@ -167,10 +170,10 @@ class XLSWriterPlus extends XLSXWriter
     }
 
     /**
-	 * @param string $sheet_name - Name of the sheet
+     * @param string $sheet_name - Name of the sheet
      * @return string
      */
-    public function buildDrawingXML($sheet_name)
+    public function buildDrawingXML(string $sheet_name): string
     {
         $imageRelationshipXML = '';
 
@@ -260,7 +263,7 @@ class XLSWriterPlus extends XLSXWriter
     /**
      * @return string
      */
-    protected function buildContentTypesXML()
+    protected function buildContentTypesXML(): string
     {
         $content_types_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
         $content_types_xml .= '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">';
@@ -292,10 +295,11 @@ class XLSWriterPlus extends XLSXWriter
     /**
      * @param string $sheet_name - Name of the sheet to finalize
      */
-    protected function finalizeSheet($sheet_name)
+    protected function finalizeSheet(string $sheet_name): void
     {
-        if (empty($sheet_name) || $this->sheets[$sheet_name]->finalized)
+        if (empty($sheet_name) || $this->sheets[$sheet_name]->finalized) {
             return;
+        }
 
         $sheet = &$this->sheets[$sheet_name];
 
@@ -343,10 +347,10 @@ class XLSWriterPlus extends XLSXWriter
     }
 
     /**
-	 * @param string $sheet_name - Name of the sheet
+     * @param string $sheet_name - Name of the sheet
      * @return string
      */
-    public function buildDrawingRelationshipXML($sheet_name)
+    public function buildDrawingRelationshipXML(string $sheet_name): string
     {
         $drawingXML = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>' . "\n";
         $drawingXML .= '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
@@ -365,7 +369,7 @@ class XLSWriterPlus extends XLSXWriter
      * @param int $sheetId - The sheet id
      * @return string
      */
-    public function buildSheetRelationshipXML($sheetId)
+    public function buildSheetRelationshipXML(int $sheetId): string
     {
         $lastRelationshipId = 0;
 

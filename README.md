@@ -1,9 +1,16 @@
 # xlswriterplus
 This class EXTENDS XLSWriter for PHP
 
-The pourpose of this class is extending https://github.com/mk-j/PHP_XLSXWriter to allow inserting images in a sheet
+**PHP 8.3+ Compatible** ✅
 
-New method:
+The purpose of this class is extending https://github.com/mk-j/PHP_XLSXWriter to allow inserting images in a sheet
+
+## Requirements
+- PHP 8.1 or higher (recommended: PHP 8.3+)
+- PHP GD extension (for image processing)
+- PHP Zip extension (for creating Excel files)
+
+## New method:
 ~~~php
 public function addImage($sheet_name, $imagePath, $imageName, $imageId, $imageOptions = [])
 
